@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generative AI in Urban Planning Research Poster</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FIX: Switched to qrcodejs library which correctly exposes QRCode globally -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fb;
+        }
+        .poster-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .header-section {
+            background-color: #0b1c31; /* Dark Navy Blue */
+            color: white;
+            padding: 3rem 1.5rem;
+            margin-bottom: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .theme-card {
+            background-color: white;
+            border-left: 6px solid;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative; /* Needed for absolute QR positioning */
+        }
+        .theme-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        .qr-code-box {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 70px; /* Size for printing */
+            height: 70px;
+            padding: 5px;
+            background-color: white;
+            border-radius: 4px;
+        }
+        /* Color themes for the three sections */
+        .transport-border { border-color: #10b981; } /* Emerald Green */
+        .flooding-border { border-color: #3b82f6; } /* Blue */
+        .municipal-border { border-color: #f59e0b; } /* Amber */
+
+        /* Summary QR Card Styling */
+        .summary-card-transport { border-color: #10b981; }
+        .summary-card-flooding { border-color: #3b82f6; }
+        .summary-card-municipal { border-color: #f59e0b; }
+
+        .grid-container {
+            display: grid;
+            gap: 2rem;
+        }
+        /* Responsive Grid: 1 column on small, 2 on medium, 3 on large */
+        @media (min-width: 640px) {
+            .grid-container {
+                grid-template-columns: repeat(1, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 1024px) {
+            .grid-container {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 1280px) {
+            .grid-container {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="poster-container">
+    <header class="header-section">
+        <h1 class="text-4xl sm:text-5xl font-extrabold mb-2">Generative AI in Urban Planning</h1>
+        <p class="text-xl font-light">A Consolidated Overview of Recent Academic Research</p>
+    </header>
+
+    <!-- SECTION FOR SUMMARY QRS (The three main theme QR codes) -->
+    <div id="summary-qrs" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <!-- Summary QR cards will be injected here by JavaScript -->
+    </div>
+    
+    <div id="poster-content" class="space-y-10">
+        <!-- Individual Paper Cards will be injected here by JavaScript -->
+    </div>
+</div>
+
+<script>
+    // Data remains the same
+    const researchData = [
+        {
+            theme: "AI and Land-Use / Transport",
+            colorClass: "transport-border",
+            summaryClass: "summary-card-transport",
+            papers: [
+                { citation: "He, M. et al. (2025)", keyFocus: "Stepwise diffusion + human-in-the-loop for streets & buildings", aiTools: "Multimodal diffusion models; Generative pipelines", keyConcepts: "Street layout; building massing; human constraints", url: "https://doi.org/10.48550/arXiv.2505.24260" },
+                { citation: "Gan, W. & Zhang, Z. (2024)", keyFocus: "GANs + optimization for urban layout variants", aiTools: "Conditional GANs; Multi-objective optimization", keyConcepts: "Layout variants; multi-objective trade-offs (density, connectivity)", url: "https://doi.org/10.1093/jcde/qwae014" },
+                // Sun, S. et al. (2021) URL already updated to ResearchGate link
+                { citation: "Sun, S. et al. (2021)", keyFocus: "GANs integrating city plans & land-use probabilities", aiTools: "GAN-based LUCC model (conditional GAN variants)", keyConcepts: "Land use change classification and prediction", url: "https://www.researchgate.net/publication/354051626" },
+                { citation: "McManamay, R. A. et al. (2024)", keyFocus: "GAN ensembles for neighborhood futures under SSPs", aiTools: "GAN ensembles; Scenario-based simulations", keyConcepts: "Urban land change under socioeconomic scenarios", url: "https://doi.org/10.1088/1748-9326/ad2eec" },
+                { citation: "Dedring, T. & Rienow, A. (2024)", keyFocus: "CGANs for Sentinel-2 synthesis conditioned on LULC", aiTools: "Conditional GANs (pix2pix/cycleGAN variants)", keyConcepts: "Spectral synthesis; LULC-conditioned image generation", url: "https://doi.org/10.1080/15481603.2024.2364460" },
+                
+                { citation: "Zhou, Z. et al. (2024)", keyFocus: "Hierarchical foundation models for mobility forecasting", aiTools: "Foundation-model paradigms; Hierarchical transformers", keyConcepts: "Mobility demand modelling; hierarchical representations", url: "https://arxiv.org/abs/2402.17161" },
+                // Corrected Zhang, Z. & Liu, W. (2025) DOI in previous turn.
+                { citation: "Zhang, Z. & Liu, W. (2025)", keyFocus: "LLMs for transport forecasting & analysis", aiTools: "Large language models; Prompting workflows", keyConcepts: "Natural language interfaces for mobility data; LLM-driven analysis", url: "https://doi.org/10.1177/03611981251367699" },
+                
+                // UPDATED ENTRY: Xi, H. et al. (2025)
+                { citation: "Xi, H. et al. (2025)", keyFocus: "Personalized periodic predictions of individual travel behavior in multimodal public transport", aiTools: "Multi-task Transformer; Mixture-of-Experts (MoE)", keyConcepts: "Individual travel behavior; personalized prediction; multimodal transport", url: "https://doi.org/10.1016/j.trc.2025.105287" },
+
+                { citation: "Kazanskiy, N. L. & Skidanov, R. V. (2025)", keyFocus: "EO + AI pipelines for land-use/infrastructure monitoring", aiTools: "Survey / taxonomy", keyConcepts: "Review of remote sensing+AI pipelines", url: "https://doi.org/10.3390/s25195965" },
+                { citation: "He, C. et al. (2022)", keyFocus: "GAN-augmented change detection", aiTools: "GAN augmentation for CNN detectors", keyConcepts: "Urban change detection; augmentation methods", url: "https://doi.org/10.3390/rs14215448" },
+                { citation: "Dutta, A. & Sharma, R. (2025)", keyFocus: "Drone/aerial segmentation of urban green", aiTools: "Deep segmentation networks (U-Net/GAN combos)", keyConcepts: "Green canopy segmentation; canopy metrics", url: "https://doi.org/10.48550/arXiv.2510.21876" },
+                { citation: "Cugurullo, F. et al. (Eds.). (2023)", keyFocus: "Book on GenAI, land-use, transport, ethics", aiTools: "Varies by chapter", keyConcepts: "Thematic chapters: ethics, planning, algorithms", url: "https://doi.org/10.4324/9781003365877" },
+            ]
+        },
+        {
+            theme: "AI and Flooding",
+            colorClass: "flooding-border",
+            summaryClass: "summary-card-flooding",
+            papers: [
+                // 1. Liu, Z. et al. (2025)
+                { 
+                    citation: "Liu, Z. et al. (2025)", 
+                    keyFocus: "Comprehensive state-of-the-art review and future directions for AI in flood risk", 
+                    aiTools: "Systematic review; taxonomy", 
+                    keyConcepts: "Review of AI/ML/DL methods for flood risk", 
+                    url: "https://doi.org/10.1016/j.ijdrr.2024.105110" 
+                },
+                // 2. Kordi-Karimabadi, F. et al. (2025)
+                // FIX START: Corrected JavaScript object structure to fix SyntaxError.
+                { 
+                    citation: "Kordi-Karimabadi, F. et al. (2025)",
+                    keyFocus: "Integrating numerical models with deep learning techniques for flood risk assessment", 
+                    aiTools: "LSTM + HEC-RAS hybrid", 
+                    keyConcepts: "Hybrid physics-ML integration for reservoir-influenced flood hazard mapping; 92% accuracy", 
+                    url: "https://doi.org/10.1038/s41598-025-93465-9" 
+                },
+                // FIX END
+                // 3. Liu, B. et al. (2025)
+                { 
+                    citation: "Liu, B. et al. (2025)", 
+                    keyFocus: "A comprehensive review of machine learning approaches for flood depth estimation", 
+                    aiTools: "Systematic review", 
+                    keyConcepts: "Reviews 108 studies on single/hybrid ML models for flood depth; discusses data scarcity", 
+                    url: "https://doi.org/10.1007/s13753-025-00639-0" 
+                },
+                // 4. Zhou, Q. et al. (2023)
+                { 
+                    citation: "Zhou, Q. et al. (2023)", 
+                    keyFocus: "Data-driven model for accurate and rapid flood predictions in temporal and spatial dimensions", 
+                    aiTools: "LSTM + Bayesian optimization + transfer learning", 
+                    keyConcepts: "Urban flood simulation; outperforms hydrodynamic models in speed/accuracy; Open Access", 
+                    url: "https://doi.org/10.5194/hess-27-1791-2023" 
+                },
+                // 5. Ren, H. et al. (2025)
+                { 
+                    citation: "Ren, H. et al. (2025)", 
+                    keyFocus: "Incorporating dynamic drainage supervision into deep learning for accurate real-time flood simulation in urban areas", 
+                    aiTools: "CNN-LSTM", 
+                    keyConcepts: "Real-time urban inundation simulation using drainage data; 95% precision", 
+                    url: "https://doi.org/10.1016/j.watres.2024.122816" 
+                },
+                // 6. Kumar, V. et al. (2025)
+                { 
+                    citation: "Kumar, V. et al. (2025)", 
+                    keyFocus: "Machine learning applications in flood forecasting and predictions, challenges, and way-out in the perspective of changing environment", 
+                    aiTools: "Review (LSTM, RF, IoT)", 
+                    keyConcepts: "Review of ML for flood prediction amid climate change; covers IoT integration challenges; Open Access", 
+                    url: "https://doi.org/10.3934/environsci.2025004" 
+                },
+                // 7. Kang, S. et al. (2025)
+                { 
+                    citation: "Kang, S. et al. (2025)", 
+                    keyFocus: "Global flood projection and socioeconomic implications under a deep learning framework", 
+                    aiTools: "Physics-constrained DL", 
+                    keyConcepts: "Bivariate flood peak/volume projections; assesses SSP scenarios globally; Open Access (Wiley/AGU)", 
+                    url: "https://doi.org/10.1029/2024WR037139" 
+                },
+                // 8. Nearing, G. S. et al. (2024)
+                { 
+                    citation: "Nearing, G. S. et al. (2024)", 
+                    keyFocus: "Global prediction of extreme floods in ungauged watersheds", 
+                    aiTools: "AI hydrologic model", 
+                    keyConcepts: "7-day extreme flood forecasts in data-scarce basins; covers 80+ countries", 
+                    url: "https://doi.org/10.1038/s41586-024-07145-1" 
+                },
+                // 9. Satolo, L. F. et al. (2025)
+                {
+                    citation: "Satolo, L. F. et al. (2025)",
+                    keyFocus: "SLR of 50 papers on ML for flash flood forecasting with <6-hour data; LSTM dominates.",
+                    aiTools: "Systematic review (LSTM)",
+                    keyConcepts: "Flash flood forecasting; short lead time prediction; systematic review",
+                    url: "https://doi.org/10.1007/s44268-025-00071-9"
+                },
+                // 10. Anik, M. S. B. M. et al. (2025)
+                {
+                    citation: "Anik, M. S. B. M. et al. (2025)",
+                    keyFocus: "Review of shift from traditional physical models to ML (ANN, SVM, LSTM) for urban flood prediction.",
+                    aiTools: "Systematic review (ANN, SVM, LSTM)",
+                    keyConcepts: "Evolution from physical to ML models; urban flood prediction; literature review",
+                    url: "https://doi.org/10.1186/s40068-025-00409-3"
+                },
+                // 11. Aghenda, M. et al. (2025)
+                {
+                    citation: "Aghenda, M. et al. (2025)",
+                    keyFocus: "SLR of 237 papers on ML/DL for flood prediction; LSTM/ANN/CNN dominant.",
+                    aiTools: "Systematic review (LSTM, ANN, CNN)",
+                    keyConcepts: "SLR of 237 papers; ML/DL flood prediction models",
+                    url: "https://doi.org/10.1007/s42990-025-00201-6"
+                },
+                // 12. Bao, D. et al. (2025)
+                {
+                    citation: "Bao, D. et al. (2025)",
+                    keyFocus: "P2M framework for rapid and accurate spatial flood prediction; tested on Hurricane Nicholas (2021).",
+                    aiTools: "ML-based Prediction-to-Map (P2M) framework",
+                    keyConcepts: "Spatial flood mapping; rapid prediction; Hurricane Nicholas",
+                    url: "https://doi.org/10.1038/s44304-025-00122-2"
+                }
+            ]
+        },
+        {
+            theme: "AI and Municipal Management / Welfare Policies",
+            colorClass: "municipal-border",
+            summaryClass: "summary-card-municipal",
+            papers: [
+                { citation: "Xu, H. et al. (2024)", keyFocus: "GenAI for autonomous UDT data/scenario generation", aiTools: "Generative AI (diffusion/GAN); procedural generation", keyConcepts: "Digital twin scenario generation; synthetic sensor data", url: "https://doi.org/10.1007/s44212-024-00060-w" },
+                { citation: "Sacoto-Cabrera, E. J. et al. (2025)", keyFocus: "Systematic review highlighting GenAI trend in UDTs", aiTools: "Systematic review", keyConcepts: "Review of IoT+AI+DT integrations", url: "https://doi.org/10.3390/smartcities8050175" },
+                { citation: "Badidi, Y. et al. (2024)", keyFocus: "Governance + efficiency/transparency analysis", aiTools: "Review", keyConcepts: "Barriers and application domains for AI in cities", url: "https://doi.org/10.3390/smartcities7030057" },
+                { citation: "Kaiser, A. (2024)", keyFocus: "Smart governance for smart cities and nations", aiTools: "Conceptual/Review", keyConcepts: "Smart governance models; technology integration; national strategy", url: "https://doi.org/10.1016/j.ject.2024.07.003" },
+                { citation: "John, J. et al. (2025)", keyFocus: "Comprehensive review across six pillars of AI for smart cities with global case studies", aiTools: "Systematic review", keyConcepts: "Six-Pillar taxonomy; e-governance; smart city applications; global case studies", url: "https://doi.org/10.3390/urbansci9070249" },
+                { citation: "Bokhari, S. A. A. et al. (2022)", keyFocus: "AI-based knowledge management, innovation, and e-service delivery, moderated by e-governance", aiTools: "Conceptual framework; Moderating role analysis", keyConcepts: "Knowledge management; E-service delivery; E-governance; Innovation", url: "https://doi.org/10.3390/su142316139" },
+                { citation: "Kuang, Z. et al. (2024)", keyFocus: "ANNs for smart city regulation, sustainable development, and citizen rights protection", aiTools: "Artificial Neural Networks (ANN)", keyConcepts: "Smart city regulation; sustainable urban development; citizen rights; ANN applications", url: "https://doi.org/10.1038/s41598-024-76964-z" },
+                { citation: "Lartey, D., & Law, K. (2025)", keyFocus: "SLR of AI adoption in planning governance for decision-making and policy", aiTools: "Systematic review", keyConcepts: "AI adoption patterns; planning governance; decision-making advancements; policy making", url: "https://doi.org/10.1016/j.landurbplan.2025.105337" },
+                { citation: "Almulhim, A. I. & Yigitcanlar, T. (2024)", keyFocus: "Understanding Smart Governance of Sustainable Cities: A Review and Multidimensional Framework", aiTools: "Systematic review; Multidimensional framework", keyConcepts: "Smart Governance; Sustainable Cities; Multidimensional Framework", url: "https://placeholder-url.com/governance-review" },
+                
+                <!-- UPDATED ENTRY -->
+                { citation: "Correia, P. M. A. R. et al. (2024)", keyFocus: "Challenges of AI in Public Administration: Reflections and Legal Issues in Smart Cities", aiTools: "Conceptual/legal analysis", keyConcepts: "Legal issues; Public administration; AI ethics; Smart City governance", url: "https://doi.org/10.3390/socsci13020075" },
+                <!-- END OF UPDATED ENTRY -->
+                
+                { citation: "Kuzior, A. et al. (2023)", keyFocus: "E-governance in smart cities: Global trends and key enablers", aiTools: "Review", keyConcepts: "E-Governance; Global trends; Key enablers; Smart Cities", url: "https://doi.org/10.3390/smartcities6040078" },
+            ]
+        }
+    ];
+
+    const posterContent = document.getElementById('poster-content');
+    const summaryQRsContainer = document.getElementById('summary-qrs');
+    let paperIndex = 0; // Global counter for unique IDs
+
+    researchData.forEach(themeGroup => {
+        
+        // 1. --- Generate Summary QR Code and Panel for the Theme ---
+        // Concatenate all URLs, separated by newlines, for the QR content
+        const allUrls = themeGroup.papers.map(p => p.url).join('\n');
+        const themeId = themeGroup.theme.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+        
+        const summaryCard = document.createElement('div');
+        summaryCard.className = `p-4 rounded-xl shadow-lg border-b-4 text-center flex flex-col items-center space-y-3 bg-white transition hover:shadow-xl ${themeGroup.summaryClass}`;
+        
+        summaryCard.innerHTML = `
+            <h3 class="text-xl font-semibold text-gray-800">${themeGroup.theme}</h3>
+            <!-- Container for the summary QR code -->
+            <div class="summary-qr-box flex justify-center" id="summary-qr-${themeId}" style="width: 120px; height: 120px; padding: 5px; background-color: white; border-radius: 4px;"></div>
+            <p class="text-sm text-gray-500 mt-2">Scan for all ${themeGroup.papers.length} DOIs/URLs</p>
+        `;
+        summaryQRsContainer.appendChild(summaryCard);
+
+        if (typeof QRCode !== 'undefined') {
+            try {
+                // Generate QR code for the concatenated URLs
+                // qrcodejs uses the constructor directly.
+                new QRCode(document.getElementById(`summary-qr-${themeId}`), {
+                    text: allUrls,
+                    width: 110,
+                    height: 110,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H // Use H for high error correction
+                });
+            } catch (e) {
+                console.error(`Error generating summary QR code for ${themeGroup.theme}:`, e);
+            }
+        }
+        
+        // 2. --- Generate Theme Header for Individual Cards ---
+        const themeHeader = document.createElement('h2');
+        themeHeader.className = "text-3xl font-bold text-gray-800 border-b-4 border-gray-400 pb-3 mt-12 mb-6";
+        themeHeader.textContent = themeGroup.theme;
+        posterContent.appendChild(themeHeader);
+
+        // 3. --- Create Grid Container for Papers ---
+        const themeGrid = document.createElement('div');
+        themeGrid.className = 'grid-container';
+        posterContent.appendChild(themeGrid);
+
+
+        themeGroup.papers.forEach(paper => {
+            const uniqueId = `qr-${paperIndex++}`;
+            
+            // Helper function to extract or clean the DOI for display
+            const displayUrl = (url) => {
+                if (!url) return 'DOI/URL not available';
+                // Remove common prefixes for cleaner display
+                return url.replace('https://doi.org/', '').replace('https://arxiv.org/abs/', 'arXiv:').replace('https://www.researchgate.net/publication/', 'RG:');
+            };
+
+            // Create the card element
+            const cardElement = document.createElement('div');
+            cardElement.className = `theme-card p-6 rounded-xl shadow-lg ${themeGroup.colorClass}`;
+
+            // Set the inner HTML structure with the DOI moved to the bottom
+            cardElement.innerHTML = `
+                <!-- Container for the individual QR code -->
+                <div class="qr-code-box flex justify-center" id="${uniqueId}"></div>
+                <p class="text-lg font-extrabold text-gray-900 mb-4 pr-20">${paper.citation}</p>
+                
+                <div class="space-y-3 text-sm mb-4">
+                    <div>
+                        <span class="font-bold text-gray-700">Focus:</span>
+                        <span class="text-gray-600">${paper.keyFocus}</span>
+                    </div>
+                    <div>
+                        <span class="font-bold text-gray-700">AI Tools:</span>
+                        <span class="text-gray-600">${paper.aiTools}</span>
+                    </div>
+                    <div>
+                        <span class="font-bold text-gray-700">Concepts:</span>
+                        <span class="text-gray-600">${paper.keyConcepts}</span>
+                    </div>
+                </div>
+
+                <!-- DOI/URL Display -->
+                <div class="text-xs font-mono text-blue-600 pt-2 border-t border-gray-100 truncate">
+                    <a href="${paper.url}" target="_blank" class="hover:underline" title="Open ${paper.url}">
+                        DOI: ${displayUrl(paper.url)}
+                    </a>
+                </div>
+            `;
+            
+            themeGrid.appendChild(cardElement);
+
+            // 4. Generate the QR Code after the card is in the DOM
+            if (typeof QRCode !== 'undefined') {
+                try {
+                    new QRCode(document.getElementById(uniqueId), {
+                        text: paper.url,
+                        width: 60,
+                        height: 60,
+                        colorDark: "#000000",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.H 
+                    });
+                } catch (e) {
+                    console.error("Error generating individual QR code:", e);
+                }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
